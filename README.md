@@ -30,11 +30,28 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\startup_line.ps1
 powershell.exe -NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File "C:\path\to\startup_line.ps1"
 ```
 
+## 復旧メモ（ログオン後にメインウィンドウが残る場合）
+
+Windows 11 10.0.26200 / LINE 26.2.0.3894 では、次の構成でログオン後のトレイ常駐を確認しています。
+
+- `HKCU\Software\Microsoft\Windows\CurrentVersion\Run` の `LINE.LegacyBackup` から、`%LOCALAPPDATA%\LINE\bin\LineLauncher.exe --booting` を実行する。
+- 同じRunキーの `LINE Autostart Tray` から、`startup_line.ps1` を非表示のPowerShellで実行する。
+- スタートアップフォルダーの `LINE Autostart Tray.lnk` からも、同じ `startup_line.ps1` を実行する。
+
+同じスクリプトが複数の起動経路から実行されるため重複に見えるが、この構成では「LINE本体の起動 → 起動直後の再表示 → メインウィンドウを閉じてトレイ常駐」の順序が安定する。ログオン直後に画面が残る環境では、これらを1つに整理する前に再起動後の動作を確認すること。
+
+常駐状態は、次の確認でLINEプロセスが存在し、`MainWindowHandle` が `0` になっていることで判断できる。
+
+```powershell
+Get-Process LINE |
+    Select-Object Id, MainWindowHandle, MainWindowTitle, Responding
+```
+
 ## 注意
 
 - LINE の実行ファイルパスは `%LOCALAPPDATA%\LINE\bin\LineLauncher.exe` を前提にしています。環境によって異なる場合はスクリプト内のパスを調整してください。
 - LINE のアップデートでウィンドウのクラス名や再表示の挙動が変わった場合、タイミング調整（2.5 秒待機など）が合わなくなる可能性があります。動作しなくなった場合は `startup_line.ps1` 内のウィンドウ判定条件を見直してください。
-- LINE 自体の「Windows 起動時に自動起動」設定は無効化しておくことを推奨します（二重起動を防ぐため）。
+- 通常はLINE自体の「Windows起動時に自動起動」設定を無効化することを推奨します。ただし、ログオン直後にメインウィンドウが残る環境では、先に「復旧メモ」の互換構成を確認してください。
 
 ## 必要環境
 
