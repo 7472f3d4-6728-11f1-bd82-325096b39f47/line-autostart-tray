@@ -31,15 +31,15 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\startup_line.ps1
 powershell.exe -NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File "C:\path\to\startup_line.ps1"
 ```
 
-## 復旧メモ（ログオン後にメインウィンドウが残る場合）
+## 確認済み構成と復旧メモ
 
 Windows 11 10.0.26200 / LINE 26.2.0.3894 では、次の構成でログオン後のトレイ常駐を確認しています。
 
 - `HKCU\Software\Microsoft\Windows\CurrentVersion\Run` の `LINE.LegacyBackup` から、`%LOCALAPPDATA%\LINE\bin\LineLauncher.exe --booting` を実行する。
 - 同じRunキーの `LINE Autostart Tray` から、`startup_line.ps1` を非表示のPowerShellで実行する。
-- スタートアップフォルダーの `LINE Autostart Tray.lnk` からも、同じ `startup_line.ps1` を実行する。
+- スタートアップフォルダーの `LINE Autostart Tray.lnk` は無効にする。
 
-同じスクリプトが複数の起動経路から実行されるため重複に見えるが、この構成では「LINE本体の起動 → 起動直後の再表示 → メインウィンドウを閉じてトレイ常駐」の順序が安定する。ログオン直後に画面が残る環境では、これらを1つに整理する前に再起動後の動作を確認すること。
+この構成では「LINE本体の起動 → 起動直後の再表示 → メインウィンドウを閉じてトレイ常駐」の順序が安定し、同じPowerShell項目の二重表示も避けられる。ログオン直後に画面が残る場合は、予備経路としてスタートアップフォルダーの `LINE Autostart Tray.lnk` を再度有効にする。両方から同じスクリプトが実行されても、名前付きMutexにより二重処理は行われない。
 
 常駐状態は、次の確認でLINEプロセスが存在し、`MainWindowHandle` が `0` になっていることで判断できる。
 
